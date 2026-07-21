@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>AXON — Protocol Waitlist Pass</title>
+<meta name="description" content="Board the AXON rails. Claim your Protocol Waitlist Pass." />
+
+<meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://axon-waitlist.vercel.app/og.png","button":{"title":"Board the Rails","action":{"type":"launch_miniapp","name":"AXON Waitlist","url":"https://axon-waitlist.vercel.app","splashImageUrl":"https://axon-waitlist.vercel.app/splash.png","splashBackgroundColor":"#0A0908"}}}' />
+<meta name="fc:frame" content='{"version":"1","imageUrl":"https://axon-waitlist.vercel.app/og.png","button":{"title":"Board the Rails","action":{"type":"launch_frame","name":"AXON Waitlist","url":"https://axon-waitlist.vercel.app","splashImageUrl":"https://axon-waitlist.vercel.app/splash.png","splashBackgroundColor":"#0A0908"}}}' />
+
+<script src="https://cdn.jsdelivr.net/npm/@farcaster/miniapp-sdk/dist/index.min.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --void: #0A0908;
+    --graphite: #161310;
+    --ticket: #17130D;
+    --rail: #3A2E1E;
+    --signal: #FF5A1F;
+    --signal-dim: #7A3B18;
+    --paper: #EDE6D8;
+    --mute: #8C8271;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+  html,body{
+    background: var(--void);
+    color: var(--paper);
+    font-family:'Archivo', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* rail-track background: converging perspective lines + faint sleepers */
+  .track-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 38px, rgba(255,90,31,0.035) 38px 39px),
+      linear-gradient(180deg, #0A0908 0%, #120E09 60%, #0A0908 100%);
+  }
+  .track-bg svg{ position:absolute; top:0; left:0; width:100%; height:340px; opacity:0.5; }
+
+  .wrap{
+    position:relative; z-index:1;
+    max-width:460px;
+    margin:0 auto;
+    padding:26px 18px 44px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* header */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:30px;
+  }
+  .brand{ display:flex; align-items:center; gap:9px; }
+  .brand-mark svg{ width:26px; height:26px; display:block; }
+  .brand-name{
+    font-family:'Oswald', sans-serif;
+    font-weight:600;
+    font-size:19px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+  }
+  .line-id{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color: var(--mute);
+    border:1px solid var(--rail);
+    padding:5px 9px;
+  }
+
+  /* hero */
+  .route-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color: var(--signal);
+    margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .route-tag::before{ content:''; width:16px; height:1px; background:var(--signal); }
+
+  h1{
+    font-family:'Oswald', sans-serif;
+    font-weight:700;
+    font-size:44px;
+    line-height:0.98;
+    letter-spacing:0.005em;
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  h1 .accent{ color: var(--signal); }
+
+  .sub{
+    font-size:14.5px;
+    color: var(--mute);
+    line-height:1.6;
+    max-width:38ch;
+    margin-bottom:26px;
+  }
+
+  /* manifest / utilities list — styled as rail stops, not chips */
+  .manifest{ margin-bottom:30px; }
+  .manifest-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--mute);
+    margin-bottom:12px;
+  }
+  .stop{
+    display:flex;
+    gap:14px;
+    padding:12px 0;
+    border-top:1px solid var(--rail);
+  }
+  .stop:last-child{ border-bottom:1px solid var(--rail); }
+  .stop-mark{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color: var(--signal);
+    flex-shrink:0;
+    width:20px;
+  }
+  .stop-body{ flex:1; }
+  .stop-title{
+    font-family:'Oswald', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    margin-bottom:2px;
+  }
+  .stop-desc{ font-size:12.5px; color: var(--mute); line-height:1.5; }
+
+  /* backers ledger line */
+  .backers-card{
+    border:1px solid var(--rail);
+    margin-bottom:24px;
+  }
+  .backers-head{
+    display:flex; align-items:center; gap:10px;
+    padding:13px 16px;
+    border-bottom:1px solid var(--rail);
+  }
+  .backers-head-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--mute);
+  }
+  .backers-head-line{ flex:1; height:1px; background: var(--rail); }
+  .backers-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .backer-cell{
+    padding:15px 16px;
+    border-right:1px solid var(--rail);
+    border-bottom:1px solid var(--rail);
+    display:flex; align-items:center; gap:9px;
+  }
+  .backer-cell:nth-child(2n){ border-right:none; }
+  .backer-cell.full{ grid-column:span 2; border-right:none; }
+  .backer-cell.no-bottom{ border-bottom:none; }
+  .backer-dot{
+    width:5px; height:5px;
+    background: var(--signal);
+    flex-shrink:0;
+  }
+  .backer-name{
+    font-family:'Oswald', sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    letter-spacing:0.02em;
+    color: var(--paper);
+  }
+
+  /* TICKET — the signature element: a boarding pass with tear + barcode */
+  .ticket{
+    position:relative;
+    background: var(--ticket);
+    border:1px solid var(--rail);
+    margin-bottom:22px;
+  }
+  .ticket-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding:20px 20px 16px;
+  }
+  .ticket-field-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color: var(--mute);
+    margin-bottom:5px;
+  }
+  .ticket-field-value{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color: var(--paper);
+  }
+  .ticket-field-value.hi{ color: var(--signal); }
+
+  .tear{
+    position:relative;
+    height:1px;
+    background: var(--rail);
+    margin:0 0;
+  }
+  .tear::before{
+    content:'';
+    position:absolute; top:-6px; left:-1px;
+    width:13px; height:13px;
+    background: var(--void);
+    border-radius:50%;
+  }
+  .tear::after{
+    content:'';
+    position:absolute; top:-6px; right:-1px;
+    width:13px; height:13px;
+    background: var(--void);
+    border-radius:50%;
+  }
+  .tear-dashes{
+    display:flex; justify-content:space-between;
+    padding:0 14px;
+    position:relative; top:-7px;
+  }
+  .tear-dashes span{ width:5px; height:1px; background:var(--rail); }
+
+  .ticket-bottom{ padding:18px 20px 20px; }
+  .barcode{
+    display:flex; gap:2px; align-items:flex-end;
+    height:26px; margin-bottom:14px;
+  }
+  .barcode i{ display:block; background: var(--rail); flex-shrink:0; }
+
+  .ticket-status-row{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:16px;
+  }
+  .ticket-status-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--mute);
+  }
+  .status-chip{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:0.04em;
+    color: var(--signal);
+    border:1px solid var(--signal-dim);
+    padding:4px 9px;
+  }
+
+  .btn{
+    width:100%;
+    padding:16px;
+    border:none;
+    font-family:'Oswald', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  .btn:active{ transform:scale(0.98); }
+  .btn-primary{
+    background: var(--signal);
+    color: var(--void);
+  }
+  .btn-primary:disabled{ opacity:0.4; cursor:not-allowed; }
+
+  .status-line{
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    color: var(--mute);
+    margin-top:12px;
+    min-height:16px;
+  }
+  .status-line.error{ color:#E8543A; }
+  .status-line.success{ color: var(--signal); }
+
+  .claimed-block{ text-align:center; padding:8px 4px 4px; }
+  .claimed-mark{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color: var(--signal);
+    margin-bottom:10px;
+  }
+  .claimed-title{
+    font-family:'Oswald', sans-serif;
+    font-weight:700; font-size:24px; letter-spacing:0.02em; text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .claimed-note{ font-size:13px; color: var(--mute); line-height:1.6; }
+
+  /* channels: website + X */
+  .channels{
+    display:flex; gap:0;
+    border:1px solid var(--rail);
+    margin-bottom:20px;
+  }
+  .channel{
+    flex:1;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:13px 10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color: var(--paper);
+    text-decoration:none;
+    letter-spacing:0.02em;
+  }
+  .channel:first-child{ border-right:1px solid var(--rail); }
+  .channel svg{ width:13px; height:13px; flex-shrink:0; }
+  .channel .lbl{ color: var(--mute); }
+
+  footer{
+    margin-top:auto;
+    padding-top:20px;
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.06em;
+    color: var(--mute);
+    opacity:0.55;
+    text-transform:uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="track-bg">
+  <svg viewBox="0 0 460 340" preserveAspectRatio="none">
+    <line x1="150" y1="340" x2="230" y2="0" stroke="#3A2E1E" stroke-width="1"/>
+    <line x1="310" y1="340" x2="230" y2="0" stroke="#3A2E1E" stroke-width="1"/>
+    <line x1="60" y1="340" x2="215" y2="0" stroke="#241C13" stroke-width="1"/>
+    <line x1="400" y1="340" x2="245" y2="0" stroke="#241C13" stroke-width="1"/>
+  </svg>
+</div>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M14 6 L28 6 L18 20 L28 20 L12 36 L18 22 L8 22 Z" stroke="#EDE6D8" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-name">Axon</div>
+    </div>
+    <div class="line-id">BASE · L1</div>
+  </div>
+
+  <div class="route-tag">Waitlist Boarding</div>
+  <h1>Board the<br/><span class="accent">rails</span> early.</h1>
+  <p class="sub">AXON is the AI-native PayFi Layer 1 — an Open Ecosystem shipping Copy-Trading and an AI Intelligent Protocol Layer. This pass reserves your seat before departure.</p>
+
+  <div class="manifest">
+    <div class="manifest-label">What's on the line</div>
+    <div class="stop">
+      <div class="stop-mark">01</div>
+      <div class="stop-body">
+        <div class="stop-title">Copy-Trading System</div>
+        <div class="stop-desc">Mirror onchain strategies directly through the protocol layer.</div>
+      </div>
+    </div>
+    <div class="stop">
+      <div class="stop-mark">02</div>
+      <div class="stop-body">
+        <div class="stop-title">AI Protocol Layer</div>
+        <div class="stop-desc">Intelligent routing and execution built into the base chain.</div>
+      </div>
+    </div>
+    <div class="stop">
+      <div class="stop-mark">03</div>
+      <div class="stop-body">
+        <div class="stop-title">Open Ecosystem</div>
+        <div class="stop-desc">Public infrastructure for builders shipping on AXON.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backers-card">
+    <div class="backers-head">
+      <span class="backers-head-label">Backed By</span>
+      <span class="backers-head-line"></span>
+    </div>
+    <div class="backers-grid">
+      <div class="backer-cell"><span class="backer-dot"></span><span class="backer-name">Paradigm</span></div>
+      <div class="backer-cell"><span class="backer-dot"></span><span class="backer-name">ConsenSys</span></div>
+      <div class="backer-cell"><span class="backer-dot"></span><span class="backer-name">Chainlink</span></div>
+      <div class="backer-cell"><span class="backer-dot"></span><span class="backer-name">Infinite Alliance</span></div>
+      <div class="backer-cell full no-bottom"><span class="backer-dot"></span><span class="backer-name">UZ Capital</span></div>
+    </div>
+  </div>
+
+  <div class="ticket">
+    <div class="ticket-top">
+      <div>
+        <div class="ticket-field-label">Passenger</div>
+        <div class="ticket-field-value" id="fcUser">Loading…</div>
+      </div>
+      <div style="text-align:right">
+        <div class="ticket-field-label">Wallet</div>
+        <div class="ticket-field-value" id="walletAddr">—</div>
+      </div>
+    </div>
+    <div class="tear">
+      <div class="tear-dashes">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="ticket-bottom">
+      <div class="barcode" id="barcode"></div>
+      <div class="ticket-status-row">
+        <span class="ticket-status-label">Pass Status</span>
+        <span class="status-chip" id="passBadge">Not Claimed</span>
+      </div>
+      <button class="btn btn-primary" id="actionBtn">Connect Wallet</button>
+      <div class="status-line" id="statusLine"></div>
+    </div>
+  </div>
+
+  <div class="channels">
+    <a class="channel" href="https://axonfinance.xyz/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8C8271" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 010 20a15 15 0 010-20z"/></svg>
+      <span class="lbl">Site</span>
+    </a>
+    <a class="channel" href="https://x.com/AXONFinance_xyz" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="#EDE6D8"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7.1l-5.5-7.2L4.4 22H1.2l8.1-9.3L1 2h7.3l5 6.6L18.9 2zm-1.2 18h1.9L7.4 4h-2l12.3 16z"/></svg>
+      <span class="lbl">X</span>
+    </a>
+  </div>
+
+  <footer>Protocol Waitlist Pass · Base Mainnet</footer>
+</div>
+
+<script>
+(function(){
+  const BASE_CHAIN_ID_HEX = '0x2105';
+  const RECEIVER = '0x580Aab97021D7D379c8d26444eAae332C3014ba7'; // hardcoded, never shown in UI
+  const PASS_FEE_WEI = '0x28048C5EC000'; // 0.000044 ETH in wei, hidden fee
+
+  let fcContext = null;
+  let walletAddress = null;
+  let hasClaimed = false;
+  let ethProvider = null;
+
+  const el = (id) => document.getElementById(id);
+
+  function renderBarcode(){
+    const bc = el('barcode');
+    let widths = [];
+    let seed = 42;
+    function rand(){ seed = (seed*9301+49297)%233280; return seed/233280; }
+    for(let i=0;i<38;i++){
+      const w = rand() > 0.7 ? 3 : 1;
+      const h = 10 + Math.floor(rand()*16);
+      const bar = document.createElement('i');
+      bar.style.width = w+'px';
+      bar.style.height = h+'px';
+      bc.appendChild(bar);
+    }
+  }
+  renderBarcode();
+
+  function setStatus(msg, type){
+    const s = el('statusLine');
+    s.textContent = msg || '';
+    s.className = 'status-line' + (type ? ' ' + type : '');
+  }
+
+  function short(addr){
+    return addr ? addr.slice(0,6) + '…' + addr.slice(-4) : '—';
+  }
+
+  async function checkClaimed(fid, address){
+    try{
+      const res = await fetch('/api/claim?fid=' + fid + '&address=' + address);
+      if(!res.ok) return false;
+      const data = await res.json();
+      return !!data.claimed;
+    }catch(e){
+      return false;
+    }
+  }
+
+  function setButtonState(){
+    const btn = el('actionBtn');
+    if(hasClaimed){
+      btn.disabled = true;
+      btn.textContent = 'Already Claimed';
+      return;
+    }
+    if(!walletAddress){
+      btn.disabled = false;
+      btn.textContent = 'Connect Wallet';
+      return;
+    }
+    btn.disabled = false;
+    btn.textContent = 'Claim Waitlist Pass';
+  }
+
+  async function connectWallet(){
+    if(!ethProvider){
+      setStatus('No wallet found. Open in Warpcast or a wallet browser.', 'error');
+      return;
+    }
+    try{
+      setStatus('Connecting…');
+      const accounts = await ethProvider.request({ method:'eth_requestAccounts' });
+      walletAddress = accounts[0];
+      el('walletAddr').textContent = short(walletAddress);
+
+      const chainId = await ethProvider.request({ method:'eth_chainId' });
+      if(chainId !== BASE_CHAIN_ID_HEX){
+        try{
+          await ethProvider.request({
+            method:'wallet_switchEthereumChain',
+            params:[{ chainId: BASE_CHAIN_ID_HEX }]
+          });
+        }catch(switchErr){
+          if(switchErr.code === 4902){
+            await ethProvider.request({
+              method:'wallet_addEthereumChain',
+              params:[{
+                chainId: BASE_CHAIN_ID_HEX,
+                chainName:'Base',
+                nativeCurrency:{ name:'ETH', symbol:'ETH', decimals:18 },
+                rpcUrls:['https://mainnet.base.org'],
+                blockExplorerUrls:['https://basescan.org']
+              }]
+            });
+          } else {
+            throw switchErr;
+          }
+        }
+      }
+
+      if(fcContext && fcContext.user && fcContext.user.fid){
+        hasClaimed = await checkClaimed(fcContext.user.fid, walletAddress);
+        if(hasClaimed){
+          renderClaimedState();
+          return;
+        }
+      }
+
+      el('passBadge').textContent = 'Eligible';
+      setStatus('');
+      setButtonState();
+    }catch(e){
+      console.error(e);
+      setStatus('Connection failed. Try again.', 'error');
+    }
+  }
+
+  async function submitClaim(){
+    if(!walletAddress || !fcContext) return;
+    const btn = el('actionBtn');
+    try{
+      btn.disabled = true;
+      setStatus('Confirm in your wallet…');
+
+      let txHash;
+      try{
+        txHash = await ethProvider.request({
+          method:'eth_sendTransaction',
+          params:[{
+            from: walletAddress,
+            to: RECEIVER,
+            value: PASS_FEE_WEI
+          }]
+        });
+      }catch(txErr){
+        console.error(txErr);
+        setStatus('Transaction rejected in wallet.', 'error');
+        btn.disabled = false;
+        setButtonState();
+        return;
+      }
+
+      hasClaimed = true;
+      renderClaimedState();
+
+      fetch('/api/claim', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({
+          fid: fcContext.user.fid,
+          username: fcContext.user.username || null,
+          address: walletAddress,
+          txHash
+        })
+      }).then(async (res) => {
+        if(!res.ok){
+          const body = await res.text();
+          console.error('claim record failed (background)', res.status, body, txHash);
+        }
+      }).catch((bgErr) => {
+        console.error('claim record request failed (background)', bgErr, txHash);
+      });
+    }catch(e){
+      console.error(e);
+      setStatus('Something went wrong. Try again.', 'error');
+      btn.disabled = false;
+      setButtonState();
+    }
+  }
+
+  function renderClaimedState(){
+    const ticketBottom = document.querySelector('.ticket-bottom');
+    ticketBottom.innerHTML = `
+      <div class="claimed-block">
+        <div class="claimed-mark">✓ Ticket Confirmed</div>
+        <div class="claimed-title">You're Boarded</div>
+        <div class="claimed-note">Your AXON Protocol Waitlist Pass is secured.<br/>Departure details land before the Open Ecosystem launch.</div>
+      </div>
+    `;
+  }
+
+  el('actionBtn').addEventListener('click', () => {
+    if(!walletAddress){
+      connectWallet();
+    } else {
+      submitClaim();
+    }
+  });
+
+  async function init(){
+    setButtonState();
+    try{
+      const sdk = window.miniapp && window.miniapp.sdk;
+      if(sdk && sdk.actions){
+        const context = await sdk.context;
+        fcContext = context;
+        if(context && context.user){
+          el('fcUser').textContent = context.user.username ? '@' + context.user.username : ('fid ' + context.user.fid);
+        } else {
+          el('fcUser').textContent = 'Guest';
+        }
+        try{
+          ethProvider = await sdk.wallet.getEthereumProvider();
+        }catch(walletErr){
+          console.error('wallet provider unavailable', walletErr);
+          ethProvider = window.ethereum || null;
+        }
+        sdk.actions.ready();
+      } else {
+        el('fcUser').textContent = 'Open in Farcaster';
+        ethProvider = window.ethereum || null;
+      }
+    }catch(e){
+      console.error(e);
+      el('fcUser').textContent = 'Unavailable';
+      ethProvider = window.ethereum || null;
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
