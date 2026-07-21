@@ -1,0 +1,14 @@
+{
+  "miniapp": {
+    "version": "1",
+    "name": "AXON Waitlist",
+    "iconUrl": "https://axon-waitlist.vercel.app/icon.png",
+    "homeUrl": "https://axon-waitlist.vercel.app",
+    "imageUrl": "https://axon-waitlist.vercel.app/og.png",
+    "buttonTitle": "Board the Rails",
+    "splashImageUrl": "https://axon-waitlist.vercel.app/splash.png",
+    "splashBackgroundColor": "#0A0908",
+    "webhookUrl": "https://axon-waitlist.vercel.app/api/webhook"
+  }
+}
+
